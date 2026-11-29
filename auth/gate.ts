@@ -81,12 +81,26 @@ async function verifiedEmail(token: string, env: Env): Promise<string | null> {
 
 type Center = { url: string; app: string; key: string };
 
+const CENTER_RULES = {
+  AUTH_CENTER_URL: /^https:\/\/[a-z0-9.-]+(:\d+)?$/i,
+  AUTH_CENTER_APP: /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/,
+  AUTH_CENTER_KEY: /^[a-f0-9]{64}$/i,
+} as const;
+
+/** Which Auth Center settings are missing or malformed (names only, never values), for the "not set up" page. */
+function centerProblems(env: Env): string[] {
+  return Object.entries(CENTER_RULES).flatMap(([name, rule]) => {
+    const raw = env[name];
+    const value = str(raw).replace(/\/+$/, "");
+    if (raw === undefined) return [`${name} missing`];
+    if (typeof raw !== "string") return [`${name} is not text (${typeof raw})`];
+    return rule.test(value) ? [] : [`${name} malformed (${value.length} characters)`];
+  });
+}
+
 function centerSettings(env: Env): Center | null {
-  const url = str(env.AUTH_CENTER_URL).replace(/\/+$/, "");
-  const app = str(env.AUTH_CENTER_APP);
-  const key = str(env.AUTH_CENTER_KEY);
-  if (!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(url) || !/^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/.test(app) || !/^[a-f0-9]{64}$/.test(key)) return null;
-  return { url, app, key };
+  if (centerProblems(env).length) return null;
+  return { url: str(env.AUTH_CENTER_URL).replace(/\/+$/, ""), app: str(env.AUTH_CENTER_APP), key: str(env.AUTH_CENTER_KEY).toLowerCase() };
 }
 
 // Answers are kept for a short while per Worker instance, so the dashboard's progress polling doesn't ask every time.
@@ -161,7 +175,11 @@ function refuse(req: Request, status: number, title: string, text: string, link?
 export async function checkRequest(req: Request, env: Env): Promise<User | Response> {
   const url = new URL(req.url);
   const center = centerSettings(env);
-  if (!center) return refuse(req, 503, "Sign-in is not set up", "This dashboard isn't connected to the company login and Auth Center yet. Ask the platform team.");
+  if (!center) {
+    const problems = centerProblems(env).join("; ");
+    console.error(`[auth] Auth Center settings: ${problems}`);
+    return refuse(req, 503, "Sign-in is not set up", `This dashboard isn't connected to the company login and Auth Center yet. Ask the platform team. (${problems})`);
+  }
 
   const token = req.headers.get("cf-access-jwt-assertion");
   const email = token ? await verifiedEmail(token, env) : null;
