@@ -12,6 +12,8 @@
     "prestart": "prisma migrate deploy",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "check:rules": "node scripts/check-rules.mjs",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",

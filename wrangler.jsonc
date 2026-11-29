@@ -1,5 +1,6 @@
-// Cloudflare Worker for the dashboard. Built with `pnpm opennextjs-cloudflare build`, deployed with
-// `pnpm opennextjs-cloudflare deploy` (Workers Builds runs both on each push); `pnpm cf:preview` runs it locally.
+// Cloudflare Worker for the dashboard. Workers Builds (linked by the web-kit connector) runs the checks, then
+// `npx opennextjs-cloudflare build` and `deploy` on each push: main → this Worker, other branches → env "preview".
+// `pnpm cf:preview` runs it locally.
 // Secrets (DATABASE_URL, PEAK_* / NetSuite credentials) are set on the Worker in the Cloudflare dashboard
 // (Settings → Variables and Secrets) or with `wrangler secret put`, never here: this file is committed.
 {
@@ -21,6 +22,14 @@
   "keep_vars": true,
   "observability": {
     "enabled": true
+  },
+  "env": {
+    // Separate Worker that Cloudflare deploys for every branch except main (previews). Same sign-in (auth/gate.ts),
+    // its own secrets, and no scheduled pulls.
+    "preview": {
+      "name": "financial-monitoring-preview",
+      "triggers": { "crons": [] }
+    }
   }
   // Optional: Hyperdrive keeps database connections warm between requests (lib/db.ts uses it when present).
   // Create one for the Supabase connection string, then add:

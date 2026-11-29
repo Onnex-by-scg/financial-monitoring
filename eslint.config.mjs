@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     // Cloudflare Workers build output (opennextjs-cloudflare) and wrangler state:
     ".open-next/**",
     ".wrangler/**",
+    // Local only, not in the repository: Claude worktrees and a saved copy of the NetSuite docs.
+    ".claude/**",
+    "netsuite_api_docs/**",
   ]),
 ]);
 
