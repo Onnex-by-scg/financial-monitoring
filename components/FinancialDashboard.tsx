@@ -6,6 +6,7 @@ import { fmtAcct, fmtDateTime, fmtMillions, PNL_COLORS } from "@/lib/format";
 import { explainLoadError } from "@/lib/load-error";
 import { addTotals, MONTH_SHORT, PNL_LABEL, PNL_LINES, summarizePnl, type PnlLine, type PnlResponse } from "@/lib/pnl";
 import { AppNav } from "./AppNav";
+import { UserBadge } from "./UserBadge";
 import { CompanySwitcher } from "./CompanySwitcher";
 import { ProfitBars, QuarterBars, RevenueMarginChart, Waterfall, type WaterfallStep } from "./pnl-charts";
 import { FirstPullCard, HeaderProgress, progressPercent, RefreshVeil, useSyncProgress, type SyncProgressView } from "./SyncProgress";
@@ -149,6 +150,7 @@ export default function FinancialDashboard() {
               top-right on wide screens, first row on phones. Same on every dashboard page (the active tab glides). */}
           <div className="order-first w-full md:order-none md:mt-2 md:w-auto md:shrink-0">
             <AppNav />
+            <UserBadge />
           </div>
         </div>
         <HeaderProgress active={Boolean(refreshing || progress)} progress={progress} source="PEAK" />

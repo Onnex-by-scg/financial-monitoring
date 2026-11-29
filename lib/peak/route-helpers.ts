@@ -2,8 +2,9 @@ import "server-only";
 import { PeakError, type Connection } from "./client";
 import { cleanSecret, parseEnv } from "./settings-store";
 
-// Settings routes read and write credentials. The app has no login, so it binds to 127.0.0.1
-// (see package.json), and these routes also refuse cross-site requests from other web pages.
+// Settings routes read and write credentials. On Cloudflare, worker.ts lets only signed-in Auth Center admins change
+// them (auth/gate.ts); locally the app binds to 127.0.0.1 (see package.json). These routes also refuse cross-site
+// requests from other web pages.
 function assertSameOrigin(req: Request) {
   const site = req.headers.get("sec-fetch-site");
   if (site && site !== "same-origin" && site !== "none") throw new PeakError(403, "Cross-site request refused.");

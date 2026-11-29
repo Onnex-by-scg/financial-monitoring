@@ -21,6 +21,7 @@ import { CustomerPicker, type CustomerOption } from "./CustomerPicker";
 import { ProjectPicker } from "./ProjectPicker";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { AppNav } from "./AppNav";
+import { UserBadge } from "./UserBadge";
 import { CompanySwitcher } from "./CompanySwitcher";
 import { FirstPullCard, HeaderProgress, progressPercent, RefreshVeil, useSyncProgress, type SyncProgressView } from "./SyncProgress";
 import { DebugButton, DebugContext, fieldsFor, PROVIDER_LABEL, type DebugSpec } from "./DebugPanel";
@@ -386,6 +387,7 @@ export default function ArDashboard() {
               top-right on wide screens, first row on phones. Same on every dashboard page (the active tab glides). */}
           <div className="order-first w-full md:order-none md:mt-2 md:w-auto md:shrink-0">
             <AppNav />
+            <UserBadge />
           </div>
         </div>
         <HeaderProgress active={Boolean(data?.refreshing || syncProgress)} progress={syncProgress} source={PROVIDER_LABEL[activeProvider]} />
